@@ -1,0 +1,1988 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="format-detection" content="telephone=no">
+  <title>核弹模拟器 · 卡通拆楼大挑战</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      background: #0b1020;
+      font-family: "PingFang SC", "Hiragino Sans GB", "Heiti SC", "Microsoft YaHei", sans-serif;
+      color: #fff;
+    }
+    #app {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    }
+    header#topbar {
+      flex: 0 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 12px;
+      padding: 8px 12px;
+      background: linear-gradient(180deg, #24305f 0%, #151b3a 100%);
+      border-bottom: 3px solid #ffd24a;
+      z-index: 5;
+    }
+    .title-block { flex: 1 1 180px; min-width: 160px; }
+    h1 {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.25;
+      letter-spacing: 0.5px;
+      color: #fff7d6;
+    }
+    .sub {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: #ffe28a;
+      font-weight: 700;
+    }
+    .stats {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 14px;
+      flex: 1 1 240px;
+    }
+    .gold-box {
+      background: #3a2a10;
+      border: 3px solid #ffd24a;
+      border-radius: 14px;
+      padding: 6px 14px;
+      min-height: 56px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-width: 120px;
+    }
+    .gold-box .lbl { font-size: 11px; color: #ffe08a; }
+    .gold-box .val {
+      font-size: 26px;
+      font-weight: 800;
+      color: #ffd24a;
+      line-height: 1.1;
+    }
+    .gold-box.pop .val { animation: goldpop 0.35s ease; }
+    @keyframes goldpop {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.22); }
+      100% { transform: scale(1); }
+    }
+    .prog-box { min-width: 160px; flex: 1 1 160px; }
+    .prog-label { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+    .bar {
+      height: 16px;
+      background: #0d1328;
+      border-radius: 99px;
+      overflow: hidden;
+      border: 2px solid #6d7ab8;
+    }
+    .bar > span {
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #7fe36a, #e8ff6a);
+      border-radius: 99px;
+      transition: width 0.2s ease;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    button {
+      min-height: 56px;
+      min-width: 64px;
+      padding: 0 16px;
+      border: 0;
+      border-radius: 14px;
+      font-size: 16px;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+      color: #1a1330;
+      background: #ffd24a;
+      box-shadow: 0 3px 0 #c99610;
+      touch-action: manipulation;
+    }
+    button:active { transform: translateY(2px); box-shadow: 0 1px 0 #c99610; }
+    button.ghost { background: #7ec8ff; box-shadow: 0 3px 0 #3a86c4; }
+    button.mint { background: #7fe36a; box-shadow: 0 3px 0 #3fa33a; }
+    button.pink { background: #ff9ad4; box-shadow: 0 3px 0 #d0609a; }
+    button.gray { background: #c8cde0; box-shadow: 0 3px 0 #8a90a8; }
+    #stage {
+      flex: 1 1 auto;
+      position: relative;
+      min-height: 0;
+      background: #081018;
+    }
+    #game {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+    #hudNuke {
+      position: absolute;
+      left: 10px;
+      top: 10px;
+      background: rgba(12, 16, 36, 0.78);
+      border: 2px solid #ffd24a;
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 14px;
+      font-weight: 800;
+      pointer-events: none;
+      max-width: calc(100% - 20px);
+    }
+    #pausedTag {
+      display: none;
+      position: absolute;
+      inset: 0;
+      align-items: center;
+      justify-content: center;
+      background: rgba(8, 10, 24, 0.45);
+      font-size: 42px;
+      font-weight: 900;
+      letter-spacing: 4px;
+      color: #fff;
+      text-shadow: 0 4px 0 #000;
+      pointer-events: none;
+    }
+    #pausedTag.show { display: flex; }
+    #shop {
+      flex: 0 0 auto;
+      display: flex;
+      flex-direction: row;
+      gap: 8px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 8px 10px 12px;
+      background: #10162c;
+      border-top: 3px solid #2a3560;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-x;
+      scrollbar-width: thin;
+    }
+    .nuke-card {
+      flex: 0 0 auto;
+      width: 138px;
+      min-height: 100px;
+      border-radius: 16px;
+      padding: 8px 8px 6px;
+      border: 3px solid rgba(255,255,255,0.15);
+      background: #1c2448;
+      color: #fff;
+      text-align: left;
+      box-shadow: 0 3px 0 #0a0e1c;
+      position: relative;
+      touch-action: manipulation;
+    }
+    .nuke-card .nm {
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 2px;
+    }
+    .nuke-card .meta { font-size: 11px; opacity: 0.95; }
+    .nuke-card .buy {
+      margin-top: 4px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #ffd24a;
+    }
+    .nuke-card.selected {
+      border-color: #fff;
+      box-shadow: 0 0 0 3px #ffd24a, 0 3px 0 #0a0e1c;
+    }
+    .nuke-card.locked { filter: saturate(0.55) brightness(0.92); }
+    .nuke-card.affordable {
+      border-color: #7fe36a;
+      animation: pulseBuy 1s ease-in-out infinite;
+    }
+    .nuke-card.affordable .buy { color: #7fe36a; font-size: 15px; }
+    @keyframes pulseBuy {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-3px); }
+    }
+    .lock-badge {
+      position: absolute;
+      right: 6px;
+      top: 6px;
+      font-size: 18px;
+    }
+    #modal, #mapModal, #restartModal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 8, 20, 0.72);
+      z-index: 20;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      touch-action: auto;
+    }
+    #modal.show, #mapModal.show, #restartModal.show { display: flex; }
+    .panel {
+      background: linear-gradient(180deg, #2a3370, #1a2048);
+      border: 4px solid #ffd24a;
+      border-radius: 22px;
+      padding: 22px 20px 18px;
+      width: min(520px, 100%);
+      text-align: center;
+      box-shadow: 0 12px 0 #0a0e1c;
+    }
+    .panel h2 { margin: 0 0 8px; font-size: 26px; color: #ffd24a; }
+    .panel p { margin: 0 0 16px; font-size: 16px; line-height: 1.5; }
+    .panel .row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+    .map-btn {
+      width: 140px;
+      min-height: 64px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.2;
+    }
+    .map-btn small { font-size: 11px; font-weight: 700; opacity: 0.85; }
+    .map-btn.current { outline: 3px solid #fff; }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <header id="topbar">
+      <div class="title-block">
+        <h1>核弹模拟器 · 卡通拆楼大挑战</h1>
+        <p class="sub">原创卡通自制小游戏</p>
+      </div>
+      <div class="stats">
+        <div class="gold-box" id="goldBox">
+          <div class="lbl">金币</div>
+          <div class="val" id="goldVal">0</div>
+        </div>
+        <div class="prog-box">
+          <div class="prog-label">已拆 <span id="desVal">0</span> 座 · 本图 <span id="mapProg">0/0</span></div>
+          <div class="bar"><span id="barFill"></span></div>
+        </div>
+      </div>
+      <div class="controls">
+        <button id="btnPause" type="button">暂停</button>
+        <button id="btnRestart" class="gray" type="button">重新开始</button>
+        <button id="btnRebuild" class="mint" type="button">重建建筑</button>
+        <button id="btnMaps" class="ghost" type="button">切换地图</button>
+      </div>
+    </header>
+    <div id="stage">
+      <canvas id="game" width="1280" height="720"></canvas>
+      <div id="hudNuke">当前：迷你小核弹</div>
+      <div id="pausedTag">已暂停</div>
+    </div>
+    <div id="shop" aria-label="核弹商店"></div>
+  </div>
+  <div id="modal">
+    <div class="panel">
+      <h2>地图全毁！</h2>
+      <p id="clearMsg">清场大奖金 +0 金币</p>
+      <div class="row">
+        <button id="btnNext" class="mint" type="button">下一张地图</button>
+        <button id="btnRebuild2" class="ghost" type="button">重建本地图</button>
+      </div>
+    </div>
+  </div>
+  <div id="mapModal">
+    <div class="panel">
+      <h2>切换地图</h2>
+      <p>越往后的基地越厚实，拆掉能拿到更多金币！</p>
+      <div class="row" id="mapBtns"></div>
+      <div class="row" style="margin-top:12px">
+        <button id="btnCloseMaps" class="gray" type="button">关闭</button>
+      </div>
+    </div>
+  </div>
+  <div id="restartModal">
+    <div class="panel">
+      <h2>重新开始？</h2>
+      <p>金币和已解锁的核弹都会回到最初哦。</p>
+      <div class="row">
+        <button id="btnRestartYes" class="pink" type="button">确定重来</button>
+        <button id="btnRestartNo" class="gray" type="button">再想想</button>
+      </div>
+    </div>
+  </div>
+  <script>
+
+(function (root) {
+  "use strict";
+
+  var WORLD_W = 1280;
+  var WORLD_H = 720;
+  var GROUND_Y = 638;
+  var MAX_PARTICLES = 420;
+  var MAX_FLOATERS = 36;
+  var MAX_MISSILES = 8;
+  var MAX_EXPLOSIONS = 14;
+  var MAX_BOLTS = 20;
+  var SAVE_KEY = "kid-nuke-sim-save-v1";
+
+  var NUKES = [
+    { id: "mini", name: "迷你小核弹", price: 0, damage: 36, radius: 70, cooldown: 1.0, flyTime: 0.48, special: "none", color: "#7fe36a", color2: "#fff36a", blurb: "小小蘑菇云，开局就能用", tier: 1 },
+    { id: "tactical", name: "战术裂变弹", price: 80, damage: 72, radius: 98, cooldown: 1.2, flyTime: 0.5, special: "shock", color: "#ffb43a", color2: "#ff5a2a", blurb: "更大冲击波与火球", tier: 2 },
+    { id: "burrow", name: "钻地冲击弹", price: 200, damage: 125, radius: 118, cooldown: 1.4, flyTime: 0.5, special: "burrow", burrowTime: 0.35, armorBonus: 1.75, color: "#c8a36a", color2: "#8b5a2b", blurb: "钻进地里再爆发，专克厚甲堡垒", tier: 3 },
+    { id: "hydrogen", name: "超级氢弹", price: 450, damage: 195, radius: 150, cooldown: 1.65, flyTime: 0.52, special: "double", color: "#ff7a2a", color2: "#ffe566", blurb: "双层火球、炫目蘑菇云", tier: 4 },
+    { id: "ion", name: "离子风暴弹", price: 900, damage: 240, radius: 170, cooldown: 1.85, flyTime: 0.52, special: "lightning", lightningRange: 1.35, lightningDamage: 0.4, lightningCount: 6, color: "#6ad7ff", color2: "#b08cff", blurb: "爆炸后闪电连锁劈向周围建筑", tier: 5 },
+    { id: "tsar", name: "沙皇巨型氢弹", price: 1800, damage: 330, radius: 214, cooldown: 2.15, flyTime: 0.55, special: "tsar", color: "#ff4d3a", color2: "#ffd24a", blurb: "巨型蘑菇云，覆盖半张地图", tier: 6 },
+    { id: "gravity", name: "量子引力弹", price: 3200, damage: 450, radius: 240, cooldown: 2.35, flyTime: 0.55, special: "gravity", suckTime: 0.45, color: "#7a5cff", color2: "#e8b0ff", blurb: "引力漩涡先吸碎，再轰然爆裂", tier: 7 },
+    { id: "antimatter", name: "反物质星核弹", price: 5500, damage: 700, radius: 305, cooldown: 2.65, flyTime: 0.58, special: "star", color: "#d46bff", color2: "#ffd76a", blurb: "紫金星云光环横扫几乎整张地图", tier: 8 },
+    { id: "god", name: "诸神天穹终极弹", price: 9000, damage: 9999, radius: 2400, cooldown: 3.2, flyTime: 0.62, special: "god", color: "#ffd24a", color2: "#fff6c8", blurb: "金色宇宙裂纹，全屏震撼清场！", tier: 9 }
+  ];
+
+  var BUILDING_TYPES = {
+    hut:        { name: "小木屋", hp: 32, gold: 10, w: 54, h: 44, armored: false, kind: "hut", fill: "#e8a24a", stroke: "#8a4e16" },
+    brick:      { name: "砖房", hp: 52, gold: 16, w: 62, h: 54, armored: false, kind: "brick", fill: "#d45a4a", stroke: "#7a2218" },
+    water:      { name: "水塔", hp: 70, gold: 22, w: 44, h: 86, armored: false, kind: "water", fill: "#6ec8e8", stroke: "#2a6a88" },
+    office:     { name: "办公楼", hp: 90, gold: 30, w: 70, h: 96, armored: false, kind: "office", fill: "#7aa0d8", stroke: "#2a4470" },
+    tower:      { name: "钟楼", hp: 100, gold: 34, w: 48, h: 110, armored: false, kind: "tower", fill: "#e8c86a", stroke: "#8a6a20" },
+    tent:       { name: "探险帐篷", hp: 40, gold: 14, w: 58, h: 40, armored: false, kind: "tent", fill: "#f0c24a", stroke: "#8a6a10" },
+    adobe:      { name: "沙砖房", hp: 64, gold: 20, w: 66, h: 50, armored: false, kind: "adobe", fill: "#e0b06a", stroke: "#8a5a28" },
+    watch:      { name: "瞭望塔", hp: 88, gold: 28, w: 42, h: 100, armored: false, kind: "watch", fill: "#c9844a", stroke: "#6a3a16" },
+    bunker:     { name: "钢铁堡垒", hp: 150, gold: 44, w: 84, h: 62, armored: true, kind: "bunker", fill: "#8a96a8", stroke: "#2e3644" },
+    igloo:      { name: "冰屋", hp: 48, gold: 16, w: 64, h: 42, armored: false, kind: "igloo", fill: "#e8f6ff", stroke: "#6aa0c8" },
+    icehouse:   { name: "雪砖营房", hp: 80, gold: 26, w: 70, h: 58, armored: false, kind: "icehouse", fill: "#b8d8f0", stroke: "#4a7088" },
+    radar:      { name: "雷达塔", hp: 110, gold: 36, w: 52, h: 108, armored: false, kind: "radar", fill: "#90b0c8", stroke: "#2a4050" },
+    icefort:    { name: "冰甲堡垒", hp: 180, gold: 52, w: 90, h: 70, armored: true, kind: "icefort", fill: "#9ad0f0", stroke: "#2a5878" },
+    shop:       { name: "霓虹小店", hp: 70, gold: 24, w: 60, h: 56, armored: false, kind: "shop", fill: "#ff8ad0", stroke: "#8a2860" },
+    apt:        { name: "公寓楼", hp: 120, gold: 38, w: 68, h: 112, armored: false, kind: "apt", fill: "#6a8ad0", stroke: "#24305a" },
+    sky:        { name: "摩天楼", hp: 170, gold: 54, w: 64, h: 160, armored: false, kind: "sky", fill: "#4a5a90", stroke: "#151a30" },
+    factory:    { name: "机甲工厂", hp: 160, gold: 50, w: 96, h: 80, armored: false, kind: "factory", fill: "#708090", stroke: "#243038" },
+    reactor:    { name: "能量堆", hp: 220, gold: 70, w: 86, h: 96, armored: true, kind: "reactor", fill: "#3ad0c0", stroke: "#146860" },
+    crystal:    { name: "水晶小屋", hp: 90, gold: 32, w: 58, h: 58, armored: false, kind: "crystal", fill: "#c08cff", stroke: "#582888" },
+    spire:      { name: "外星尖塔", hp: 140, gold: 46, w: 46, h: 130, armored: false, kind: "spire", fill: "#80ffe0", stroke: "#186858" },
+    pyramid:    { name: "外星金字塔", hp: 240, gold: 80, w: 100, h: 86, armored: true, kind: "pyramid", fill: "#d8c04a", stroke: "#6a5810" },
+    nest:       { name: "母巢舱", hp: 180, gold: 60, w: 92, h: 74, armored: false, kind: "nest", fill: "#a06cff", stroke: "#3a1868" },
+    core:       { name: "星核要塞", hp: 300, gold: 100, w: 110, h: 100, armored: true, kind: "core", fill: "#ff6ad0", stroke: "#6a1848" }
+  };
+
+  var MAPS = [
+    {
+      id: "blocks", name: "积木小镇", clearBonus: 120, hpMul: 1, goldMul: 1,
+      skyTop: "#8fd4ff", skyBot: "#eaf7ff", ground: "#6fbf5a", dirt: "#c9844a",
+      decor: "town",
+      recipes: [
+        ["hut", 8], ["brick", 8], ["water", 4], ["office", 5], ["tower", 2]
+      ]
+    },
+    {
+      id: "desert", name: "沙漠堡垒", clearBonus: 280, hpMul: 1.85, goldMul: 2.05,
+      skyTop: "#ffd08a", skyBot: "#ffe8c0", ground: "#e0b86a", dirt: "#b07a38",
+      decor: "desert",
+      recipes: [
+        ["tent", 6], ["adobe", 8], ["watch", 5], ["bunker", 6], ["water", 3]
+      ]
+    },
+    {
+      id: "ice", name: "冰原基地", clearBonus: 480, hpMul: 2.85, goldMul: 3.25,
+      skyTop: "#1a2a58", skyBot: "#8ab8e8", ground: "#d8eef8", dirt: "#8ab0c8",
+      decor: "ice",
+      recipes: [
+        ["igloo", 6], ["icehouse", 8], ["radar", 6], ["icefort", 6], ["watch", 4]
+      ]
+    },
+    {
+      id: "city", name: "科技巨城", clearBonus: 800, hpMul: 4.3, goldMul: 5.1,
+      skyTop: "#0a1028", skyBot: "#243058", ground: "#2a3048", dirt: "#181c28",
+      decor: "city",
+      recipes: [
+        ["shop", 6], ["apt", 8], ["sky", 6], ["factory", 6], ["reactor", 6]
+      ]
+    },
+    {
+      id: "alien", name: "外星要塞", clearBonus: 1400, hpMul: 6.4, goldMul: 8.2,
+      skyTop: "#140818", skyBot: "#3a1460", ground: "#3a2060", dirt: "#201028",
+      decor: "alien",
+      recipes: [
+        ["crystal", 7], ["spire", 6], ["pyramid", 6], ["nest", 7], ["core", 6]
+      ]
+    }
+  ];
+
+  function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function rand(rng, a, b) { return a + rng() * (b - a); }
+  function irand(rng, a, b) { return Math.floor(rand(rng, a, b + 1)); }
+  function hypot(dx, dy) { return Math.sqrt(dx * dx + dy * dy); }
+  function hexToRgb(hex) {
+    var h = hex.replace("#", "");
+    if (h.length === 3) h = h[0]+h[0]+h[1]+h[1]+h[2]+h[2];
+    return {
+      r: parseInt(h.slice(0, 2), 16),
+      g: parseInt(h.slice(2, 4), 16),
+      b: parseInt(h.slice(4, 6), 16)
+    };
+  }
+  function rgba(hex, a) {
+    var c = hexToRgb(hex);
+    return "rgba(" + c.r + "," + c.g + "," + c.b + "," + a + ")";
+  }
+  function mulberry32(a) {
+    return function () {
+      a |= 0;
+      a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function defaultUnlocked() {
+    return [true, false, false, false, false, false, false, false, false];
+  }
+  function memoryStore() {
+    var m = {};
+    return {
+      getItem: function (k) { return Object.prototype.hasOwnProperty.call(m, k) ? m[k] : null; },
+      setItem: function (k, v) { m[k] = String(v); },
+      removeItem: function (k) { delete m[k]; }
+    };
+  }
+  function makeStorage(custom) {
+    if (custom) return custom;
+    try {
+      var ls = root.localStorage;
+      if (!ls) return memoryStore();
+      ls.getItem(SAVE_KEY);
+      return ls;
+    } catch (err) {
+      return memoryStore();
+    }
+  }
+  function rectsOverlap(ax, ay, aw, ah, bx, by, bw, bh, pad) {
+    pad = pad || 0;
+    return ax < bx + bw + pad && ax + aw + pad > bx && ay < by + bh + pad && ay + ah + pad > by;
+  }
+  function closestDist(b, x, y) {
+    var cx = Math.max(b.x, Math.min(x, b.x + b.w));
+    var cy = Math.max(b.y, Math.min(y, b.y + b.h));
+    return hypot(cx - x, cy - y);
+  }
+  function scaleStat(base, mul) { return Math.max(1, Math.round(base * mul)); }
+
+  function makeBuilding(typeId, x, y, map, rng) {
+    var def = BUILDING_TYPES[typeId];
+    var hp = scaleStat(def.hp, map.hpMul);
+    var gold = scaleStat(def.gold, map.goldMul);
+    if (rng) gold = scaleStat(def.gold * rand(rng, 0.9, 1.12), map.goldMul);
+    return {
+      typeId: typeId,
+      name: def.name,
+      kind: def.kind,
+      x: x,
+      y: y,
+      w: def.w,
+      h: def.h,
+      hp: hp,
+      maxHp: hp,
+      gold: gold,
+      armored: !!def.armored,
+      fill: def.fill,
+      stroke: def.stroke,
+      pullX: 0,
+      pullY: 0,
+      smoke: 0,
+      id: 0
+    };
+  }
+
+  function placeBuildings(map, rng) {
+    var list = [];
+    var types = [];
+    var i, j, rec, placed, t, x, y, def, row;
+    for (i = 0; i < map.recipes.length; i++) {
+      rec = map.recipes[i];
+      for (j = 0; j < rec[1]; j++) types.push(rec[0]);
+    }
+    for (i = types.length - 1; i > 0; i--) {
+      j = Math.floor(rng() * (i + 1));
+      t = types[i]; types[i] = types[j]; types[j] = t;
+    }
+    var nid = 1;
+    for (i = 0; i < types.length; i++) {
+      def = BUILDING_TYPES[types[i]];
+      placed = false;
+      row = (map.id === "city" || map.id === "alien") && rng() < 0.35 ? 36 : 0;
+      for (t = 0; t < 70 && !placed; t++) {
+        x = Math.floor(22 + rng() * (WORLD_W - 44 - def.w));
+        y = GROUND_Y - def.h - row;
+        if (!list.some(function (b) { return rectsOverlap(x, y, def.w, def.h, b.x, b.y, b.w, b.h, 8); })) {
+          var b = makeBuilding(types[i], x, y, map, rng);
+          b.id = nid++;
+          list.push(b);
+          placed = true;
+        }
+      }
+      if (!placed) {
+        x = 22 + (i * 47) % Math.max(40, WORLD_W - 44 - def.w);
+        y = GROUND_Y - def.h - ((i * 13) % 40);
+        var b2 = makeBuilding(types[i], x, y, map, rng);
+        b2.id = nid++;
+        list.push(b2);
+      }
+    }
+    return list;
+  }
+
+  function createGame(options) {
+    options = options || {};
+    var storage = makeStorage(options.storage);
+    var skipLoad = !!options.skipLoad;
+    var skipSave = !!options.skipSave;
+    var state = {
+      gold: 0,
+      unlocked: defaultUnlocked(),
+      selected: 0,
+      mapIndex: 0,
+      buildings: [],
+      missiles: [],
+      explosions: [],
+      particles: [],
+      floaters: [],
+      bolts: [],
+      cracks: [],
+      cooldown: 0,
+      paused: false,
+      destroyedTotal: 0,
+      destroyedThisMap: 0,
+      totalThisMap: 0,
+      cleared: false,
+      clearBonusAwarded: 0,
+      lastClearBonus: 0,
+      shake: 0,
+      flash: 0,
+      aim: null,
+      time: 0,
+      seed: 1,
+      nextId: 1
+    };
+
+    function currentMap() { return MAPS[state.mapIndex]; }
+
+    function persist() {
+      if (skipSave) return;
+      try {
+        storage.setItem(SAVE_KEY, JSON.stringify({
+          gold: state.gold,
+          unlocked: state.unlocked.slice(),
+          selected: state.selected,
+          mapIndex: state.mapIndex,
+          destroyedTotal: state.destroyedTotal
+        }));
+      } catch (err) {}
+    }
+
+    function loadSave() {
+      if (skipLoad) return;
+      try {
+        var raw = storage.getItem(SAVE_KEY);
+        if (!raw) return;
+        var data = JSON.parse(raw);
+        if (typeof data.gold === "number" && isFinite(data.gold) && data.gold >= 0) state.gold = Math.floor(data.gold);
+        if (Array.isArray(data.unlocked) && data.unlocked.length === 9) {
+          state.unlocked = data.unlocked.map(function (v, i) { return i === 0 ? true : !!v; });
+        }
+        if (typeof data.selected === "number" && state.unlocked[data.selected]) state.selected = data.selected | 0;
+        if (typeof data.mapIndex === "number" && data.mapIndex >= 0 && data.mapIndex < MAPS.length) state.mapIndex = data.mapIndex | 0;
+        if (typeof data.destroyedTotal === "number" && data.destroyedTotal >= 0) state.destroyedTotal = data.destroyedTotal | 0;
+      } catch (err) {}
+    }
+
+    function recount() {
+      var alive = 0;
+      for (var i = 0; i < state.buildings.length; i++) if (state.buildings[i].hp > 0) alive++;
+      state.totalThisMap = state.buildings.length;
+      state.destroyedThisMap = state.totalThisMap - alive;
+    }
+
+    function rebuildMap(opts) {
+      opts = opts || {};
+      var seed = opts.seed != null ? opts.seed : (Date.now() + state.mapIndex * 997 + (state.seed++ | 0));
+      state.seed = seed;
+      var rng = mulberry32(seed >>> 0);
+      state.buildings = placeBuildings(currentMap(), rng);
+      state.missiles = [];
+      state.explosions = [];
+      state.particles = [];
+      state.floaters = [];
+      state.bolts = [];
+      state.cracks = [];
+      state.cleared = false;
+      state.clearBonusAwarded = 0;
+      state.lastClearBonus = 0;
+      state.shake = 0;
+      state.flash = 0;
+      recount();
+      return state.buildings.length;
+    }
+
+    function switchToMap(i) {
+      if (i < 0 || i >= MAPS.length) return false;
+      state.mapIndex = i;
+      rebuildMap({ seed: options.seed != null ? (options.seed + i * 131) : undefined });
+      persist();
+      return true;
+    }
+
+    function nextMap() {
+      return switchToMap((state.mapIndex + 1) % MAPS.length);
+    }
+
+    function capPush(arr, item, max, drop) {
+      if (arr.length >= max) arr.splice(0, drop || Math.ceil(max * 0.15));
+      arr.push(item);
+    }
+
+    function addParticle(p) { capPush(state.particles, p, MAX_PARTICLES, 50); }
+    function addFloater(f) { capPush(state.floaters, f, MAX_FLOATERS, 6); }
+
+    function burstDebris(b) {
+      var n = 10 + Math.floor(Math.min(18, (b.w + b.h) / 12));
+      var i, p;
+      for (i = 0; i < n; i++) {
+        p = {
+          x: b.x + Math.random() * b.w,
+          y: b.y + Math.random() * b.h,
+          vx: (Math.random() - 0.5) * 260,
+          vy: -40 - Math.random() * 280,
+          life: 0.55 + Math.random() * 0.55,
+          t: 0,
+          size: 4 + Math.random() * 7,
+          color: Math.random() < 0.35 ? "#ffd24a" : (Math.random() < 0.5 ? b.fill : "#fff4c8"),
+          rot: Math.random() * 6,
+          rv: (Math.random() - 0.5) * 8,
+          kind: "chunk"
+        };
+        addParticle(p);
+      }
+      addFloater({
+        x: b.x + b.w / 2,
+        y: b.y,
+        text: "+" + b.gold + " 金币",
+        t: 0,
+        life: 1.05,
+        color: "#ffd24a"
+      });
+    }
+
+    function explodeFx(x, y, nuke) {
+      var i, ang, sp, col;
+      var count = Math.min(80, 18 + nuke.tier * 8);
+      for (i = 0; i < count; i++) {
+        ang = Math.random() * Math.PI * 2;
+        sp = 40 + Math.random() * (70 + nuke.tier * 18);
+        col = Math.random() < 0.5 ? nuke.color : nuke.color2;
+        addParticle({
+          x: x, y: y,
+          vx: Math.cos(ang) * sp,
+          vy: Math.sin(ang) * sp - 30,
+          life: 0.4 + Math.random() * 0.5,
+          t: 0,
+          size: 3 + Math.random() * 6,
+          color: col,
+          kind: "spark"
+        });
+      }
+      if (state.explosions.length >= MAX_EXPLOSIONS) state.explosions.shift();
+      state.explosions.push({
+        x: x,
+        y: y,
+        r: nuke.radius,
+        t: 0,
+        dur: 0.85 + nuke.tier * 0.1,
+        kind: nuke.special,
+        color: nuke.color,
+        color2: nuke.color2,
+        tier: nuke.tier
+      });
+      state.shake = Math.min(34, 5 + nuke.tier * 3.2);
+      state.flash = Math.min(0.85, 0.18 + nuke.tier * 0.06);
+      if (nuke.special === "god") {
+        state.cracks = [];
+        for (i = 0; i < 18; i++) {
+          state.cracks.push({
+            ang: (i / 18) * Math.PI * 2 + Math.random() * 0.2,
+            t: 0,
+            life: 1.2,
+            wob: Math.random() * 0.4
+          });
+        }
+      }
+    }
+
+    function damageBuilding(b, dmg) {
+      if (b.hp <= 0) return 0;
+      b.hp = Math.max(0, b.hp - dmg);
+      if (b.hp <= 0) {
+        state.gold += b.gold;
+        state.destroyedTotal += 1;
+        burstDebris(b);
+        return b.gold;
+      }
+      return 0;
+    }
+
+    function applyBlast(nuke, x, y) {
+      var i, b, dmg, gained = 0, hit = 0;
+      for (i = 0; i < state.buildings.length; i++) {
+        b = state.buildings[i];
+        if (b.hp <= 0) continue;
+        if (closestDist(b, x, y) <= nuke.radius) {
+          dmg = nuke.damage;
+          if (nuke.special === "burrow" && b.armored) dmg = Math.round(dmg * (nuke.armorBonus || 1.75));
+          gained += damageBuilding(b, dmg);
+          hit++;
+        }
+      }
+      if (nuke.special === "lightning") {
+        var range = nuke.radius * (nuke.lightningRange || 1.35);
+        var extra = Math.round(nuke.damage * (nuke.lightningDamage || 0.4));
+        var cands = [];
+        for (i = 0; i < state.buildings.length; i++) {
+          b = state.buildings[i];
+          if (b.hp <= 0) continue;
+          var dist = closestDist(b, x, y);
+          if (dist <= range) cands.push({ b: b, d: dist });
+        }
+        cands.sort(function (a, c) { return a.d - c.d; });
+        var n = Math.min(nuke.lightningCount || 6, cands.length);
+        for (i = 0; i < n; i++) {
+          gained += damageBuilding(cands[i].b, extra);
+          if (state.bolts.length >= MAX_BOLTS) state.bolts.shift();
+          state.bolts.push({
+            x1: x, y1: y,
+            x2: cands[i].b.x + cands[i].b.w / 2,
+            y2: cands[i].b.y + cands[i].b.h / 2,
+            t: 0, life: 0.45,
+            color: nuke.color
+          });
+        }
+      }
+      recount();
+      maybeClear();
+      persist();
+      return { hit: hit, gold: gained };
+    }
+
+    function maybeClear() {
+      if (state.cleared) return;
+      if (state.totalThisMap <= 0) return;
+      var alive = 0;
+      for (var i = 0; i < state.buildings.length; i++) if (state.buildings[i].hp > 0) alive++;
+      if (alive === 0) {
+        var bonus = currentMap().clearBonus;
+        state.cleared = true;
+        state.clearBonusAwarded = bonus;
+        state.lastClearBonus = bonus;
+        state.gold += bonus;
+        addFloater({
+          x: WORLD_W / 2,
+          y: WORLD_H * 0.32,
+          text: "地图全毁！清场大奖金 +" + bonus + " 金币",
+          t: 0,
+          life: 2.2,
+          color: "#fff36a",
+          big: true
+        });
+        persist();
+      }
+    }
+
+    function detonate(m) {
+      if (m.detonated) return;
+      m.detonated = true;
+      var nuke = NUKES[m.nukeIndex];
+      explodeFx(m.tx, m.ty, nuke);
+      m.result = applyBlast(nuke, m.tx, m.ty);
+    }
+
+    function dropNuke(x, y) {
+      if (state.paused) return { ok: false, reason: "paused" };
+      if (state.cooldown > 0) return { ok: false, reason: "cooldown" };
+      if (state.missiles.length >= MAX_MISSILES) return { ok: false, reason: "busy" };
+      x = clamp(x, 8, WORLD_W - 8);
+      y = clamp(y, 24, WORLD_H - 8);
+      var nuke = NUKES[state.selected];
+      state.cooldown = nuke.cooldown;
+      state.missiles.push({
+        x: x,
+        y: -36,
+        startX: x,
+        startY: -36,
+        tx: x,
+        ty: y,
+        t: 0,
+        flyTime: nuke.flyTime || 0.5,
+        phase: "fly",
+        phaseT: 0,
+        nukeIndex: state.selected,
+        detonated: false,
+        result: null
+      });
+      return { ok: true };
+    }
+
+    function buyNuke(index) {
+      if (index < 0 || index >= NUKES.length) return { ok: false, reason: "bad_index" };
+      if (state.unlocked[index]) return { ok: false, reason: "unlocked" };
+      var price = NUKES[index].price;
+      if (state.gold < price) return { ok: false, reason: "poor" };
+      state.gold -= price;
+      state.unlocked[index] = true;
+      state.selected = index;
+      persist();
+      return { ok: true, gold: state.gold, selected: index };
+    }
+
+    function selectNuke(index) {
+      if (index < 0 || index >= NUKES.length) return { ok: false, reason: "bad_index" };
+      if (!state.unlocked[index]) return { ok: false, reason: "locked" };
+      state.selected = index;
+      persist();
+      return { ok: true };
+    }
+
+    function restart() {
+      state.gold = 0;
+      state.unlocked = defaultUnlocked();
+      state.selected = 0;
+      state.mapIndex = 0;
+      state.destroyedTotal = 0;
+      state.cooldown = 0;
+      state.paused = false;
+      state.time = 0;
+      rebuildMap({ seed: options.seed != null ? options.seed : 20261202 });
+      persist();
+    }
+
+    function update(dt) {
+      if (dt == null || !isFinite(dt)) return;
+      if (dt > 0.05) dt = 0.05;
+      if (state.paused) return;
+      state.time += dt;
+      if (state.cooldown > 0) {
+        state.cooldown -= dt;
+        if (state.cooldown < 0) state.cooldown = 0;
+      }
+      if (state.shake > 0) {
+        state.shake -= dt * 42;
+        if (state.shake < 0) state.shake = 0;
+      }
+      if (state.flash > 0) {
+        state.flash -= dt * 1.8;
+        if (state.flash < 0) state.flash = 0;
+      }
+
+      var i, m, nuke, p, k, b, dx, dy, d, pull;
+      for (i = state.missiles.length - 1; i >= 0; i--) {
+        m = state.missiles[i];
+        nuke = NUKES[m.nukeIndex];
+        if (m.phase === "fly") {
+          m.t += dt;
+          k = clamp(m.t / m.flyTime, 0, 1);
+          k = k * k;
+          m.x = lerp(m.startX, m.tx, k);
+          m.y = lerp(m.startY, m.ty, k);
+          if (Math.random() < 0.8) {
+            addParticle({
+              x: m.x, y: m.y - 8,
+              vx: (Math.random() - 0.5) * 20,
+              vy: -20 - Math.random() * 20,
+              life: 0.28, t: 0, size: 3 + Math.random() * 3,
+              color: "#ffe8a0", kind: "trail"
+            });
+          }
+          if (m.t >= m.flyTime) {
+            m.x = m.tx; m.y = m.ty;
+            if (nuke.special === "burrow") { m.phase = "burrow"; m.phaseT = 0; }
+            else if (nuke.special === "gravity") { m.phase = "suck"; m.phaseT = 0; }
+            else detonate(m);
+          }
+        } else if (m.phase === "burrow") {
+          m.phaseT += dt;
+          if (m.phaseT >= (nuke.burrowTime || 0.35)) detonate(m);
+        } else if (m.phase === "suck") {
+          m.phaseT += dt;
+          pull = clamp(m.phaseT / (nuke.suckTime || 0.45), 0, 1);
+          for (p = 0; p < state.buildings.length; p++) {
+            b = state.buildings[p];
+            if (b.hp <= 0) continue;
+            if (closestDist(b, m.tx, m.ty) <= nuke.radius) {
+              dx = m.tx - (b.x + b.w / 2);
+              dy = m.ty - (b.y + b.h / 2);
+              d = hypot(dx, dy) || 1;
+              b.pullX = (dx / d) * pull * 18;
+              b.pullY = (dy / d) * pull * 12;
+            }
+          }
+          if (Math.random() < 0.7) {
+            var ang = Math.random() * Math.PI * 2;
+            var rr = nuke.radius * (0.3 + Math.random() * 0.7);
+            addParticle({
+              x: m.tx + Math.cos(ang) * rr,
+              y: m.ty + Math.sin(ang) * rr,
+              vx: -Math.cos(ang) * 80,
+              vy: -Math.sin(ang) * 80,
+              life: 0.35, t: 0, size: 4,
+              color: nuke.color, kind: "spark"
+            });
+          }
+          if (m.phaseT >= (nuke.suckTime || 0.45)) {
+            for (p = 0; p < state.buildings.length; p++) {
+              state.buildings[p].pullX = 0;
+              state.buildings[p].pullY = 0;
+            }
+            detonate(m);
+          }
+        }
+        if (m.detonated) state.missiles.splice(i, 1);
+      }
+
+      for (i = state.explosions.length - 1; i >= 0; i--) {
+        state.explosions[i].t += dt;
+        if (state.explosions[i].t >= state.explosions[i].dur) state.explosions.splice(i, 1);
+      }
+      for (i = state.particles.length - 1; i >= 0; i--) {
+        p = state.particles[i];
+        p.t += dt;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vy += 420 * dt;
+        if (p.rot != null) p.rot += (p.rv || 0) * dt;
+        if (p.t >= p.life) state.particles.splice(i, 1);
+      }
+      for (i = state.floaters.length - 1; i >= 0; i--) {
+        state.floaters[i].t += dt;
+        if (state.floaters[i].t >= state.floaters[i].life) state.floaters.splice(i, 1);
+      }
+      for (i = state.bolts.length - 1; i >= 0; i--) {
+        state.bolts[i].t += dt;
+        if (state.bolts[i].t >= state.bolts[i].life) state.bolts.splice(i, 1);
+      }
+      for (i = state.cracks.length - 1; i >= 0; i--) {
+        state.cracks[i].t += dt;
+        if (state.cracks[i].t >= state.cracks[i].life) state.cracks.splice(i, 1);
+      }
+    }
+
+    function setBuildings(arr) {
+      state.buildings = (arr || []).map(function (b, i) {
+        return {
+          typeId: b.typeId || "hut",
+          name: b.name || "积木屋",
+          kind: b.kind || "hut",
+          x: b.x, y: b.y, w: b.w, h: b.h,
+          hp: b.hp, maxHp: b.maxHp != null ? b.maxHp : b.hp,
+          gold: b.gold,
+          armored: !!b.armored,
+          fill: b.fill || "#e8a24a",
+          stroke: b.stroke || "#8a4e16",
+          pullX: 0, pullY: 0, smoke: 0,
+          id: b.id || (i + 1)
+        };
+      });
+      state.cleared = false;
+      state.clearBonusAwarded = 0;
+      state.lastClearBonus = 0;
+      recount();
+    }
+
+    loadSave();
+    if (options.startGold != null) state.gold = options.startGold | 0;
+    if (options.mapIndex != null) state.mapIndex = options.mapIndex | 0;
+    if (options.unlocked) state.unlocked = options.unlocked.slice();
+    rebuildMap({ seed: options.seed != null ? options.seed : 20261202 });
+
+    var api = {
+      WORLD_W: WORLD_W,
+      WORLD_H: WORLD_H,
+      update: update,
+      dropNuke: dropNuke,
+      buyNuke: buyNuke,
+      selectNuke: selectNuke,
+      setPaused: function (p) { state.paused = !!p; },
+      isPaused: function () { return state.paused; },
+      rebuildMap: rebuildMap,
+      nextMap: nextMap,
+      switchToMap: switchToMap,
+      restart: restart,
+      setGold: function (n) { state.gold = Math.max(0, n | 0); persist(); },
+      addGold: function (n) { state.gold = Math.max(0, state.gold + (n | 0)); persist(); },
+      getGold: function () { return state.gold; },
+      getUnlocked: function () { return state.unlocked.slice(); },
+      getSelected: function () { return state.selected; },
+      getNukes: function () { return NUKES; },
+      getMaps: function () { return MAPS; },
+      getBuildings: function () { return state.buildings; },
+      setBuildings: setBuildings,
+      getMissiles: function () { return state.missiles; },
+      getExplosions: function () { return state.explosions; },
+      getCooldown: function () { return state.cooldown; },
+      getMapIndex: function () { return state.mapIndex; },
+      getDestroyedTotal: function () { return state.destroyedTotal; },
+      getMapProgress: function () {
+        return {
+          destroyed: state.destroyedThisMap,
+          total: state.totalThisMap,
+          cleared: state.cleared,
+          clearBonus: state.clearBonusAwarded,
+          lastClearBonus: state.lastClearBonus
+        };
+      },
+      getState: function () { return state; },
+      persist: persist,
+      currentNuke: function () { return NUKES[state.selected]; },
+      currentMap: currentMap,
+      setAim: function (x, y) { state.aim = { x: x, y: y }; },
+      clearAim: function () { state.aim = null; },
+      getAim: function () { return state.aim; }
+    };
+    return api;
+  }
+
+  var NukeSim = {
+    WORLD_W: WORLD_W,
+    WORLD_H: WORLD_H,
+    GROUND_Y: GROUND_Y,
+    NUKES: NUKES,
+    MAPS: MAPS,
+    BUILDING_TYPES: BUILDING_TYPES,
+    createGame: createGame,
+    defaultUnlocked: defaultUnlocked,
+    SAVE_KEY: SAVE_KEY
+  };
+
+  if (typeof module !== "undefined" && module.exports) module.exports = NukeSim;
+  root.NukeSim = NukeSim;
+
+
+
+  function roundRect(ctx, x, y, w, h, r) {
+    if (w < 0) { x += w; w = -w; }
+    if (h < 0) { y += h; h = -h; }
+    r = Math.max(0, Math.min(r, w / 2, h / 2));
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function drawSky(ctx, map, time) {
+    var g = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
+    g.addColorStop(0, map.skyTop);
+    g.addColorStop(1, map.skyBot);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+    var i, x, y, r;
+    if (map.decor === "town" || map.decor === "desert") {
+      ctx.fillStyle = "rgba(255, 240, 160, 0.95)";
+      ctx.beginPath();
+      ctx.arc(170, 110, 42, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
+      for (i = 0; i < 5; i++) {
+        x = (180 + i * 230 + time * 12) % (WORLD_W + 160) - 80;
+        y = 70 + (i % 3) * 36;
+        ctx.beginPath();
+        ctx.arc(x, y, 22, 0, Math.PI * 2);
+        ctx.arc(x + 24, y + 4, 18, 0, Math.PI * 2);
+        ctx.arc(x - 20, y + 6, 14, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else {
+      ctx.fillStyle = "rgba(255,255,220,0.9)";
+      for (i = 0; i < 40; i++) {
+        x = (i * 197) % WORLD_W;
+        y = 20 + (i * 53) % 240;
+        r = 1 + (i % 3);
+        ctx.fillRect(x, y, r, r);
+      }
+      if (map.decor === "ice") {
+        var ag = ctx.createLinearGradient(0, 0, WORLD_W, 180);
+        ag.addColorStop(0, "rgba(80,255,180,0)");
+        ag.addColorStop(0.4, "rgba(80,255,180,0.18)");
+        ag.addColorStop(0.7, "rgba(160,80,255,0.16)");
+        ag.addColorStop(1, "rgba(80,180,255,0)");
+        ctx.fillStyle = ag;
+        ctx.fillRect(0, 0, WORLD_W, 260);
+      }
+      if (map.decor === "alien") {
+        ctx.fillStyle = "rgba(255,80,200,0.16)";
+        ctx.beginPath();
+        ctx.arc(1080, 90, 50, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "rgba(80,255,200,0.5)";
+        ctx.beginPath();
+        ctx.arc(1080, 90, 18, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+
+  function drawGround(ctx, map) {
+    ctx.fillStyle = map.ground;
+    ctx.fillRect(0, GROUND_Y, WORLD_W, WORLD_H - GROUND_Y);
+    ctx.fillStyle = map.dirt;
+    ctx.fillRect(0, GROUND_Y, WORLD_W, 16);
+    var i, x;
+    if (map.decor === "town") {
+      for (i = 0; i < 16; i++) {
+        x = 30 + i * 80;
+        ctx.fillStyle = "#3d8a3a";
+        ctx.beginPath();
+        ctx.moveTo(x, GROUND_Y);
+        ctx.lineTo(x + 10, GROUND_Y - 22);
+        ctx.lineTo(x + 20, GROUND_Y);
+        ctx.fill();
+        ctx.fillStyle = "#7a3a16";
+        ctx.fillRect(x + 8, GROUND_Y, 4, 4);
+      }
+    } else if (map.decor === "desert") {
+      ctx.fillStyle = "#3d8a3a";
+      for (i = 0; i < 10; i++) {
+        x = 50 + i * 125;
+        ctx.beginPath();
+        ctx.moveTo(x, GROUND_Y);
+        ctx.lineTo(x, GROUND_Y - 28);
+        ctx.moveTo(x, GROUND_Y - 16);
+        ctx.lineTo(x - 10, GROUND_Y - 24);
+        ctx.moveTo(x, GROUND_Y - 12);
+        ctx.lineTo(x + 10, GROUND_Y - 20);
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = "#3d8a3a";
+        ctx.stroke();
+      }
+    } else if (map.decor === "ice") {
+      ctx.fillStyle = "rgba(255,255,255,0.7)";
+      for (i = 0; i < 20; i++) ctx.fillRect(i * 70 + 10, GROUND_Y - 6, 16, 6);
+    } else if (map.decor === "city") {
+      ctx.strokeStyle = "rgba(80,220,255,0.25)";
+      ctx.lineWidth = 1;
+      for (i = 0; i < 20; i++) {
+        ctx.beginPath();
+        ctx.moveTo(i * 70, GROUND_Y);
+        ctx.lineTo(i * 70, WORLD_H);
+        ctx.stroke();
+      }
+    } else if (map.decor === "alien") {
+      ctx.fillStyle = "rgba(180,80,255,0.35)";
+      for (i = 0; i < 12; i++) {
+        x = 40 + i * 110;
+        ctx.beginPath();
+        ctx.ellipse(x, GROUND_Y + 8, 16, 6, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+
+  function drawWindows(ctx, x, y, w, h, cols, rows, color) {
+    var mw = 8, mh = 10, gx, gy, i, j;
+    var sx = (w - cols * mw) / (cols + 1);
+    var sy = (h - rows * mh) / (rows + 1);
+    ctx.fillStyle = color || "rgba(255, 245, 180, 0.9)";
+    for (j = 0; j < rows; j++) {
+      for (i = 0; i < cols; i++) {
+        gx = x + sx + i * (mw + sx);
+        gy = y + sy + j * (mh + sy);
+        ctx.fillRect(gx, gy, mw, mh);
+      }
+    }
+  }
+
+  function drawCrackLines(ctx, b, ratio) {
+    if (ratio > 0.7) return;
+    ctx.strokeStyle = "rgba(40,20,10," + (ratio > 0.4 ? 0.45 : 0.75) + ")";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(b.x + b.w * 0.2, b.y + 8);
+    ctx.lineTo(b.x + b.w * 0.35, b.y + b.h * 0.4);
+    ctx.lineTo(b.x + b.w * 0.25, b.y + b.h * 0.75);
+    if (ratio <= 0.4) {
+      ctx.moveTo(b.x + b.w * 0.7, b.y + 10);
+      ctx.lineTo(b.x + b.w * 0.55, b.y + b.h * 0.5);
+    }
+    ctx.stroke();
+  }
+
+  function drawBuilding(ctx, b) {
+    if (b.hp <= 0) return;
+    var x = b.x + (b.pullX || 0);
+    var y = b.y + (b.pullY || 0);
+    var ratio = b.hp / b.maxHp;
+    var kind = b.kind;
+    ctx.save();
+    if (kind === "hut" || kind === "brick" || kind === "adobe" || kind === "icehouse" || kind === "shop" || kind === "apt" || kind === "sky" || kind === "office") {
+      ctx.fillStyle = b.fill;
+      ctx.strokeStyle = b.stroke;
+      ctx.lineWidth = 3;
+      roundRect(ctx, x, y + b.h * 0.22, b.w, b.h * 0.78, 4);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = kind === "shop" ? "#ff4a9a" : (kind === "hut" ? "#c04a3a" : b.stroke);
+      ctx.beginPath();
+      ctx.moveTo(x - 6, y + b.h * 0.26);
+      ctx.lineTo(x + b.w / 2, y);
+      ctx.lineTo(x + b.w + 6, y + b.h * 0.26);
+      ctx.closePath();
+      ctx.fill();
+      if (kind === "sky" || kind === "apt" || kind === "office") {
+        ctx.fillStyle = b.fill;
+        roundRect(ctx, x, y, b.w, b.h, 4);
+        ctx.fill(); ctx.stroke();
+        drawWindows(ctx, x, y + 8, b.w, b.h - 16, kind === "sky" ? 3 : 2, kind === "sky" ? 7 : 4, kind === "sky" ? "#7ef0ff" : "#fff4c0");
+      } else {
+        drawWindows(ctx, x + 4, y + b.h * 0.32, b.w - 8, b.h * 0.5, 2, 2);
+      }
+    } else if (kind === "water") {
+      ctx.fillStyle = "#8a8a8a";
+      ctx.fillRect(x + b.w * 0.38, y + 28, b.w * 0.24, b.h - 28);
+      ctx.fillStyle = b.fill;
+      ctx.beginPath();
+      ctx.ellipse(x + b.w / 2, y + 28, b.w * 0.46, 22, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = b.stroke; ctx.lineWidth = 3; ctx.stroke();
+    } else if (kind === "tower" || kind === "watch" || kind === "radar" || kind === "spire") {
+      ctx.fillStyle = b.fill;
+      ctx.strokeStyle = b.stroke;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(x + 6, y + b.h);
+      ctx.lineTo(x + b.w * 0.28, y + 16);
+      ctx.lineTo(x + b.w * 0.72, y + 16);
+      ctx.lineTo(x + b.w - 6, y + b.h);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      if (kind === "radar") {
+        ctx.strokeStyle = "#d0e8ff";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(x + b.w / 2, y + 18, 16, -Math.PI * 0.9, Math.PI * 0.15);
+        ctx.stroke();
+      }
+      if (kind === "tower") {
+        ctx.fillStyle = "#c04a3a";
+        ctx.beginPath();
+        ctx.moveTo(x + 8, y + 20);
+        ctx.lineTo(x + b.w / 2, y);
+        ctx.lineTo(x + b.w - 8, y + 20);
+        ctx.fill();
+      }
+    } else if (kind === "bunker" || kind === "icefort" || kind === "factory" || kind === "reactor" || kind === "nest" || kind === "core") {
+      ctx.fillStyle = b.fill;
+      ctx.strokeStyle = b.stroke;
+      ctx.lineWidth = 4;
+      roundRect(ctx, x, y + 10, b.w, b.h - 10, 8);
+      ctx.fill(); ctx.stroke();
+      if (b.armored) {
+        ctx.fillStyle = "rgba(255,255,255,0.18)";
+        roundRect(ctx, x + 8, y + 18, b.w - 16, 12, 4);
+        ctx.fill();
+        ctx.fillStyle = "#ffd24a";
+        ctx.font = "bold 11px sans-serif";
+        ctx.fillText("厚甲", x + 10, y + 28);
+      }
+      if (kind === "reactor" || kind === "core") {
+        ctx.fillStyle = kind === "core" ? "#fff36a" : "#b8ffe0";
+        ctx.beginPath();
+        ctx.arc(x + b.w / 2, y + b.h * 0.55, 14, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      if (kind === "factory") {
+        ctx.fillStyle = b.stroke;
+        ctx.fillRect(x + 12, y - 2, 12, 16);
+        ctx.fillRect(x + 32, y - 10, 14, 24);
+        ctx.fillRect(x + 54, y - 4, 12, 18);
+      }
+    } else if (kind === "tent") {
+      ctx.fillStyle = b.fill;
+      ctx.beginPath();
+      ctx.moveTo(x, y + b.h);
+      ctx.lineTo(x + b.w / 2, y);
+      ctx.lineTo(x + b.w, y + b.h);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = b.stroke; ctx.lineWidth = 3; ctx.stroke();
+    } else if (kind === "igloo") {
+      ctx.fillStyle = b.fill;
+      ctx.beginPath();
+      ctx.arc(x + b.w / 2, y + b.h, b.w * 0.5, Math.PI, 0);
+      ctx.fill();
+      ctx.strokeStyle = b.stroke; ctx.lineWidth = 3; ctx.stroke();
+      ctx.fillStyle = "#4a6880";
+      ctx.fillRect(x + b.w * 0.4, y + b.h - 16, 14, 16);
+    } else if (kind === "pyramid") {
+      ctx.fillStyle = b.fill;
+      ctx.beginPath();
+      ctx.moveTo(x, y + b.h);
+      ctx.lineTo(x + b.w / 2, y);
+      ctx.lineTo(x + b.w, y + b.h);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = b.stroke; ctx.lineWidth = 3; ctx.stroke();
+    } else if (kind === "crystal") {
+      ctx.fillStyle = b.fill;
+      ctx.beginPath();
+      ctx.moveTo(x + b.w / 2, y);
+      ctx.lineTo(x + b.w, y + b.h * 0.45);
+      ctx.lineTo(x + b.w * 0.7, y + b.h);
+      ctx.lineTo(x + b.w * 0.3, y + b.h);
+      ctx.lineTo(x, y + b.h * 0.45);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = b.stroke; ctx.lineWidth = 3; ctx.stroke();
+    } else {
+      ctx.fillStyle = b.fill;
+      ctx.strokeStyle = b.stroke;
+      ctx.lineWidth = 3;
+      roundRect(ctx, x, y, b.w, b.h, 6);
+      ctx.fill(); ctx.stroke();
+    }
+    drawCrackLines(ctx, { x: x, y: y, w: b.w, h: b.h }, ratio);
+    if (ratio <= 0.4) {
+      ctx.fillStyle = "rgba(80,80,80,0.28)";
+      ctx.beginPath();
+      ctx.arc(x + b.w * 0.5, y - 6, 10, 0, Math.PI * 2);
+      ctx.arc(x + b.w * 0.62, y - 12, 8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    var bw = b.w;
+    var bh = 6;
+    var bx = x;
+    var by = y - 11;
+    ctx.fillStyle = "rgba(0,0,0,0.45)";
+    roundRect(ctx, bx, by, bw, bh, 3);
+    ctx.fill();
+    ctx.fillStyle = ratio > 0.5 ? "#7fe36a" : (ratio > 0.25 ? "#ffd24a" : "#ff5a4a");
+    roundRect(ctx, bx, by, Math.max(2, bw * ratio), bh, 3);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawMissile(ctx, m, nuke) {
+    var dx = m.tx - m.startX;
+    var dy = m.ty - m.startY;
+    var ang = Math.atan2(dy, dx);
+    ctx.save();
+    ctx.translate(m.x, m.y);
+    ctx.rotate(ang + Math.PI / 2);
+    ctx.fillStyle = nuke.color2;
+    ctx.beginPath();
+    ctx.moveTo(0, -18);
+    ctx.lineTo(7, 10);
+    ctx.lineTo(-7, 10);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = nuke.color;
+    ctx.fillRect(-5, -4, 10, 14);
+    ctx.fillStyle = "#fff";
+    ctx.beginPath();
+    ctx.arc(0, -2, 2.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#ff6a3a";
+    ctx.beginPath();
+    ctx.moveTo(-4, 10);
+    ctx.lineTo(0, 20);
+    ctx.lineTo(4, 10);
+    ctx.fill();
+    ctx.restore();
+    if (m.phase === "burrow") {
+      ctx.strokeStyle = "rgba(160,110,50,0.8)";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(m.tx, m.ty, 10 + (m.phaseT * 30) % 16, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = "#5a3a18";
+      ctx.font = "bold 16px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("钻地中", m.tx, m.ty - 22);
+    }
+    if (m.phase === "suck") {
+      var rr = 30 + (m.phaseT * 140) % Math.max(40, nuke.radius * 0.6);
+      ctx.strokeStyle = rgba(nuke.color, 0.7);
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(m.tx, m.ty, rr, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(m.tx, m.ty, rr * 0.55, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  }
+
+  function drawExplosion(ctx, ex) {
+    var p = clamp(ex.t / ex.dur, 0, 1);
+    var fade = 1 - p;
+    var fireR = lerp(12, ex.r * 0.42, Math.pow(Math.min(1, p * 1.6), 0.45));
+    ctx.save();
+    if (p < 0.18) {
+      ctx.fillStyle = "rgba(255,255,240," + (0.55 * (1 - p / 0.18)) + ")";
+      ctx.beginPath();
+      ctx.arc(ex.x, ex.y, fireR * 1.6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    var fg = ctx.createRadialGradient(ex.x, ex.y, 2, ex.x, ex.y, fireR);
+    fg.addColorStop(0, "rgba(255,255,220," + (0.95 * fade) + ")");
+    fg.addColorStop(0.35, rgba(ex.color2, 0.85 * fade));
+    fg.addColorStop(1, rgba(ex.color, 0));
+    ctx.fillStyle = fg;
+    ctx.beginPath();
+    ctx.arc(ex.x, ex.y, fireR, 0, Math.PI * 2);
+    ctx.fill();
+    if (ex.kind === "double" || ex.kind === "tsar" || ex.kind === "god") {
+      ctx.strokeStyle = rgba(ex.color2, 0.65 * fade);
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.arc(ex.x, ex.y, fireR * 0.55, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    var shock = ex.r * Math.pow(p, 0.65);
+    ctx.strokeStyle = "rgba(255,255,255," + (0.55 * fade) + ")";
+    ctx.lineWidth = 3 + ex.tier * 0.4;
+    ctx.beginPath();
+    ctx.arc(ex.x, ex.y, shock, 0, Math.PI * 2);
+    ctx.stroke();
+    if (p > 0.12) {
+      var mp = (p - 0.12) / 0.88;
+      var stemH = (40 + ex.tier * 8) * Math.min(1, mp * 1.4);
+      var stemW = 10 + ex.tier * 1.8;
+      var capR = (22 + ex.tier * 5) * Math.min(1, mp * 1.5);
+      var capY = ex.y - stemH;
+      ctx.fillStyle = rgba(ex.color, 0.55 * fade);
+      ctx.beginPath();
+      ctx.ellipse(ex.x, ex.y - stemH * 0.4, stemW, stemH * 0.55, 0, 0, Math.PI * 2);
+      ctx.fill();
+      var cg = ctx.createRadialGradient(ex.x, capY, 4, ex.x, capY, capR);
+      cg.addColorStop(0, "rgba(255,255,230," + (0.9 * fade) + ")");
+      cg.addColorStop(0.45, rgba(ex.color2, 0.8 * fade));
+      cg.addColorStop(1, rgba(ex.color, 0));
+      ctx.fillStyle = cg;
+      ctx.beginPath();
+      ctx.ellipse(ex.x, capY, capR * 1.35, capR * 0.7, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    if (ex.kind === "star") {
+      ctx.strokeStyle = rgba(ex.color, 0.7 * fade);
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.arc(ex.x, ex.y, shock * 0.7, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.strokeStyle = rgba(ex.color2, 0.6 * fade);
+      ctx.beginPath();
+      ctx.arc(ex.x, ex.y, shock * 0.4, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawGodCracks(ctx, cracks) {
+    var i, c, len, a;
+    ctx.save();
+    ctx.lineCap = "round";
+    for (i = 0; i < cracks.length; i++) {
+      c = cracks[i];
+      a = clamp(c.t / c.life, 0, 1);
+      len = 200 + a * 900;
+      ctx.strokeStyle = "rgba(255, 220, 80," + (0.85 * (1 - a)) + ")";
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(WORLD_W / 2, WORLD_H / 2);
+      ctx.lineTo(WORLD_W / 2 + Math.cos(c.ang) * len, WORLD_H / 2 + Math.sin(c.ang) * len);
+      ctx.stroke();
+      ctx.strokeStyle = "rgba(255,255,230," + (0.7 * (1 - a)) + ")";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(WORLD_W / 2, WORLD_H / 2);
+      ctx.lineTo(WORLD_W / 2 + Math.cos(c.ang + c.wob) * len * 0.7, WORLD_H / 2 + Math.sin(c.ang + c.wob) * len * 0.7);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawGame(ctx, game) {
+    if (!ctx) return;
+    var st = game.getState();
+    var map = game.currentMap();
+    var shakeX = 0, shakeY = 0;
+    if (st.shake > 0) {
+      shakeX = (Math.random() - 0.5) * st.shake * 2;
+      shakeY = (Math.random() - 0.5) * st.shake * 2;
+    }
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+    var dpr = ctx.__nukeDpr || 1;
+    ctx.setTransform(dpr, 0, 0, dpr, shakeX * dpr, shakeY * dpr);
+    drawSky(ctx, map, st.time);
+    drawGround(ctx, map);
+    var i, b, p, m, f, bt, nuke;
+    var back = [], front = [];
+    for (i = 0; i < st.buildings.length; i++) {
+      b = st.buildings[i];
+      if (b.y + b.h < GROUND_Y - 8) back.push(b); else front.push(b);
+    }
+    for (i = 0; i < back.length; i++) drawBuilding(ctx, back[i]);
+    for (i = 0; i < front.length; i++) drawBuilding(ctx, front[i]);
+    if (st.aim) {
+      nuke = game.currentNuke();
+      ctx.save();
+      ctx.strokeStyle = rgba(nuke.color, 0.85);
+      ctx.lineWidth = 3;
+      ctx.setLineDash([8, 6]);
+      ctx.beginPath();
+      ctx.arc(st.aim.x, st.aim.y, nuke.radius, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.beginPath();
+      ctx.moveTo(st.aim.x - 14, st.aim.y);
+      ctx.lineTo(st.aim.x + 14, st.aim.y);
+      ctx.moveTo(st.aim.x, st.aim.y - 14);
+      ctx.lineTo(st.aim.x, st.aim.y + 14);
+      ctx.stroke();
+      ctx.restore();
+    }
+    for (i = 0; i < st.missiles.length; i++) {
+      m = st.missiles[i];
+      drawMissile(ctx, m, NUKES[m.nukeIndex]);
+    }
+    for (i = 0; i < st.explosions.length; i++) drawExplosion(ctx, st.explosions[i]);
+    if (st.cracks.length) drawGodCracks(ctx, st.cracks);
+    for (i = 0; i < st.bolts.length; i++) {
+      bt = st.bolts[i];
+      ctx.strokeStyle = "rgba(200,230,255," + (0.85 * (1 - bt.t / bt.life)) + ")";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(bt.x1, bt.y1);
+      var mx = (bt.x1 + bt.x2) / 2 + 18;
+      var my = (bt.y1 + bt.y2) / 2 - 12;
+      ctx.lineTo(mx, my);
+      ctx.lineTo(bt.x2, bt.y2);
+      ctx.stroke();
+    }
+    for (i = 0; i < st.particles.length; i++) {
+      p = st.particles[i];
+      ctx.save();
+      ctx.globalAlpha = clamp(1 - p.t / p.life, 0, 1);
+      ctx.fillStyle = p.color;
+      ctx.translate(p.x, p.y);
+      if (p.rot) ctx.rotate(p.rot);
+      if (p.kind === "chunk") {
+        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+      } else {
+        ctx.beginPath();
+        ctx.arc(0, 0, p.size / 2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+    ctx.globalAlpha = 1;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    for (i = 0; i < st.floaters.length; i++) {
+      f = st.floaters[i];
+      var fy = f.y - f.t * 48;
+      ctx.globalAlpha = clamp(1 - f.t / f.life, 0, 1);
+      ctx.fillStyle = f.color;
+      ctx.font = f.big ? "bold 28px sans-serif" : "bold 18px sans-serif";
+      ctx.strokeStyle = "rgba(0,0,0,0.45)";
+      ctx.lineWidth = 4;
+      ctx.strokeText(f.text, f.x, fy);
+      ctx.fillText(f.text, f.x, fy);
+    }
+    ctx.globalAlpha = 1;
+    if (st.flash > 0) {
+      ctx.fillStyle = "rgba(255,255,230," + (st.flash * 0.55) + ")";
+      ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+    }
+    ctx.fillStyle = "rgba(0,0,0,0.35)";
+    ctx.font = "bold 16px sans-serif";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+    ctx.fillText(map.name, 16, GROUND_Y + 36);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function eventToWorld(canvas, ev) {
+    var rect = canvas.getBoundingClientRect();
+    var x = ((ev.clientX - rect.left) / rect.width) * WORLD_W;
+    var y = ((ev.clientY - rect.top) / rect.height) * WORLD_H;
+    return { x: x, y: y };
+  }
+
+  function fitCanvas(canvas, ctx) {
+    var rect = canvas.getBoundingClientRect();
+    var dpr = Math.min(2, root.devicePixelRatio || 1);
+    var w = Math.max(1, Math.round(rect.width * dpr));
+    var h = Math.max(1, Math.round(rect.height * dpr));
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+    }
+    ctx.__nukeDpr = dpr * (rect.width > 0 ? (rect.width * dpr / w) * (w / (dpr * WORLD_W) * WORLD_W) / WORLD_W : 1);
+    var scale = Math.min(w / WORLD_W, h / WORLD_H);
+    ctx.__nukeDpr = scale;
+    ctx.__letterX = (w / scale - WORLD_W) / 2;
+    ctx.__letterY = (h / scale - WORLD_H) / 2;
+    return scale;
+  }
+
+  function boot() {
+    if (root.NUKE_SIM_NO_BOOT) return;
+    var canvas = document.getElementById("game");
+    if (!canvas || !canvas.getContext) return;
+    var ctx = canvas.getContext("2d");
+    var game = createGame({});
+    var goldVal = document.getElementById("goldVal");
+    var goldBox = document.getElementById("goldBox");
+    var desVal = document.getElementById("desVal");
+    var mapProg = document.getElementById("mapProg");
+    var barFill = document.getElementById("barFill");
+    var hudNuke = document.getElementById("hudNuke");
+    var shop = document.getElementById("shop");
+    var btnPause = document.getElementById("btnPause");
+    var pausedTag = document.getElementById("pausedTag");
+    var modal = document.getElementById("modal");
+    var clearMsg = document.getElementById("clearMsg");
+    var mapModal = document.getElementById("mapModal");
+    var mapBtns = document.getElementById("mapBtns");
+    var restartModal = document.getElementById("restartModal");
+    var lastGold = game.getGold();
+    var lastShownClear = 0;
+    var pointing = false;
+
+    var shopSig = "";
+    function syncShop() {
+      var gold = game.getGold();
+      var unlocked = game.getUnlocked();
+      var sel = game.getSelected();
+      var sig = String(gold) + "|" + unlocked.join(",") + "|" + sel;
+      if (sig === shopSig && shop.children.length === NUKES.length) return;
+      shopSig = sig;
+      var keepScroll = shop.scrollLeft;
+      var html = "";
+      var i, n, locked, affordable;
+      for (i = 0; i < NUKES.length; i++) {
+        n = NUKES[i];
+        locked = !unlocked[i];
+        affordable = locked && gold >= n.price;
+        html += '<button type="button" class="nuke-card' +
+          (sel === i ? " selected" : "") +
+          (locked ? " locked" : "") +
+          (affordable ? " affordable" : "") +
+          '" data-i="' + i + '" style="background:linear-gradient(180deg,' + n.color + "44," + "#1c2448" + ')">';
+        if (locked) html += '<div class="lock-badge">🔒</div>';
+        html += '<div class="nm">' + n.name + "</div>";
+        html += '<div class="meta">威力 ' + n.damage + " · 范围 " + (n.radius >= 1000 ? "全屏" : n.radius) + "</div>";
+        if (locked) {
+          html += '<div class="buy">' + (affordable ? "可购买！ " : "") + n.price + " 金币</div>";
+        } else {
+          html += '<div class="buy">' + (sel === i ? "使用中" : "已解锁 · 点我装备") + "</div>";
+        }
+        html += "</button>";
+      }
+      shop.innerHTML = html;
+      shop.scrollLeft = keepScroll;
+    }
+
+    function syncHud() {
+      var gold = game.getGold();
+      goldVal.textContent = String(gold);
+      if (gold > lastGold) {
+        goldBox.classList.remove("pop");
+        void goldBox.offsetWidth;
+        goldBox.classList.add("pop");
+      }
+      lastGold = gold;
+      var prog = game.getMapProgress();
+      desVal.textContent = String(game.getDestroyedTotal());
+      mapProg.textContent = prog.destroyed + "/" + prog.total;
+      barFill.style.width = (prog.total ? Math.round(100 * prog.destroyed / prog.total) : 0) + "%";
+      var n = game.currentNuke();
+      var cd = game.getCooldown();
+      hudNuke.textContent = "当前：" + n.name + (cd > 0 && !game.isPaused() ? "  冷却 " + cd.toFixed(1) + "s" : (game.isPaused() ? "  （暂停）" : "  点地图发射"));
+      pausedTag.className = game.isPaused() ? "show" : "";
+      btnPause.textContent = game.isPaused() ? "继续" : "暂停";
+      if (prog.cleared && prog.clearBonus && prog.clearBonus !== lastShownClear) {
+        lastShownClear = prog.clearBonus;
+        clearMsg.textContent = "清场大奖金 +" + prog.clearBonus + " 金币";
+        modal.className = "show";
+      }
+    }
+
+    function refreshAll() {
+      syncShop();
+      syncHud();
+    }
+
+    shop.addEventListener("click", function (ev) {
+      var card = ev.target.closest ? ev.target.closest(".nuke-card") : null;
+      if (!card) return;
+      var i = parseInt(card.getAttribute("data-i"), 10);
+      var unlocked = game.getUnlocked();
+      if (!unlocked[i]) game.buyNuke(i);
+      else game.selectNuke(i);
+      refreshAll();
+    });
+
+    btnPause.addEventListener("click", function () {
+      game.setPaused(!game.isPaused());
+      syncHud();
+    });
+    document.getElementById("btnRestart").addEventListener("click", function () {
+      restartModal.className = "show";
+    });
+    document.getElementById("btnRestartYes").addEventListener("click", function () {
+      restartModal.className = "";
+      modal.className = "";
+      lastShownClear = 0;
+      game.restart();
+      refreshAll();
+    });
+    document.getElementById("btnRestartNo").addEventListener("click", function () {
+      restartModal.className = "";
+    });
+    function doRebuild() {
+      modal.className = "";
+      lastShownClear = 0;
+      game.rebuildMap();
+      refreshAll();
+    }
+    document.getElementById("btnRebuild").addEventListener("click", doRebuild);
+    document.getElementById("btnRebuild2").addEventListener("click", doRebuild);
+    document.getElementById("btnNext").addEventListener("click", function () {
+      modal.className = "";
+      lastShownClear = 0;
+      game.nextMap();
+      refreshAll();
+    });
+    function openMaps() {
+      var cur = game.getMapIndex();
+      var html = "";
+      for (var i = 0; i < MAPS.length; i++) {
+        html += '<button type="button" class="map-btn' + (i === cur ? " current" : "") + '" data-m="' + i + '">' +
+          MAPS[i].name + "<small>清场 +" + MAPS[i].clearBonus + "</small></button>";
+      }
+      mapBtns.innerHTML = html;
+      mapModal.className = "show";
+    }
+    document.getElementById("btnMaps").addEventListener("click", openMaps);
+    document.getElementById("btnCloseMaps").addEventListener("click", function () { mapModal.className = ""; });
+    mapBtns.addEventListener("click", function (ev) {
+      var btn = ev.target.closest ? ev.target.closest("[data-m]") : null;
+      if (!btn) return;
+      lastShownClear = 0;
+      modal.className = "";
+      game.switchToMap(parseInt(btn.getAttribute("data-m"), 10));
+      mapModal.className = "";
+      refreshAll();
+    });
+
+    function onDown(ev) {
+      if (ev.button != null && ev.button !== 0) return;
+      pointing = true;
+      var pt = eventToWorld(canvas, ev);
+      game.setAim(pt.x, pt.y);
+      if (ev.cancelable) ev.preventDefault();
+    }
+    function onMove(ev) {
+      if (!pointing) return;
+      var pt = eventToWorld(canvas, ev);
+      game.setAim(pt.x, pt.y);
+      if (ev.cancelable) ev.preventDefault();
+    }
+    function onUp(ev) {
+      if (!pointing) return;
+      pointing = false;
+      var pt = eventToWorld(canvas, ev.changedTouches ? ev.changedTouches[0] : ev);
+      game.setAim(pt.x, pt.y);
+      game.dropNuke(pt.x, pt.y);
+      game.clearAim();
+      refreshAll();
+      if (ev.cancelable) ev.preventDefault();
+    }
+    canvas.addEventListener("pointerdown", onDown);
+    canvas.addEventListener("pointermove", onMove);
+    canvas.addEventListener("pointerup", onUp);
+    canvas.addEventListener("pointercancel", function () { pointing = false; game.clearAim(); });
+    canvas.addEventListener("touchstart", function (e) { if (e.cancelable) e.preventDefault(); }, { passive: false });
+    canvas.addEventListener("touchmove", function (e) { if (e.cancelable) e.preventDefault(); }, { passive: false });
+
+    document.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+    document.addEventListener("gesturestart", function (e) { e.preventDefault(); });
+    var lastTouchEnd = 0;
+    document.addEventListener("touchend", function (e) {
+      var now = Date.now();
+      if (now - lastTouchEnd < 320 && e.target === canvas) e.preventDefault();
+      lastTouchEnd = now;
+    }, { passive: false });
+
+    var last = (root.performance && performance.now) ? performance.now() : Date.now();
+    var shopDirty = 0;
+    function frame(now) {
+      var t = now || ((root.performance && performance.now) ? performance.now() : Date.now());
+      var dt = (t - last) / 1000;
+      last = t;
+      if (dt > 0.05) dt = 0.05;
+      game.update(dt);
+      fitCanvas(canvas, ctx);
+      var scale = ctx.__nukeDpr || 1;
+      var lw = canvas.width / scale;
+      var lh = canvas.height / scale;
+      ctx.setTransform(scale, 0, 0, scale, 0, 0);
+      ctx.fillStyle = "#081018";
+      ctx.fillRect(0, 0, lw, lh);
+      var ox = (lw - WORLD_W) / 2;
+      var oy = (lh - WORLD_H) / 2;
+      ctx.translate(ox, oy);
+      var saved = ctx.getTransform ? null : null;
+      drawGame(ctx, game);
+      syncHud();
+      shopDirty += dt;
+      if (shopDirty > 0.25) { syncShop(); shopDirty = 0; }
+      root.requestAnimationFrame(frame);
+    }
+    // fix drawGame resetting transform: re-apply letterbox after? drawGame sets dpr transform.
+    // We'll wrap a custom draw that letterboxes.
+    game.__draw = function () {
+      fitCanvas(canvas, ctx);
+      var sx = canvas.width / WORLD_W;
+      var sy = canvas.height / WORLD_H;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.fillStyle = "#081018";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      var st = game.getState();
+      var shakeX = 0, shakeY = 0;
+      if (st.shake > 0 && !st.paused) {
+        shakeX = (Math.random() - 0.5) * st.shake * 2 * sx;
+        shakeY = (Math.random() - 0.5) * st.shake * 2 * sy;
+      }
+      ctx.setTransform(sx, 0, 0, sy, shakeX, shakeY);
+      ctx.__nukeDpr = 1;
+      var map = game.currentMap();
+      drawSky(ctx, map, st.time);
+      drawGround(ctx, map);
+      var i, b, p, m, f, bt, nuke;
+      var arr = st.buildings.slice().sort(function (a, c) { return (a.y + a.h) - (c.y + c.h); });
+      for (i = 0; i < arr.length; i++) drawBuilding(ctx, arr[i]);
+      if (st.aim) {
+        nuke = game.currentNuke();
+        ctx.save();
+        ctx.strokeStyle = rgba(nuke.color, 0.85);
+        ctx.lineWidth = 3;
+        ctx.setLineDash([8, 6]);
+        ctx.beginPath();
+        ctx.arc(st.aim.x, st.aim.y, nuke.radius, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.beginPath();
+        ctx.moveTo(st.aim.x - 14, st.aim.y);
+        ctx.lineTo(st.aim.x + 14, st.aim.y);
+        ctx.moveTo(st.aim.x, st.aim.y - 14);
+        ctx.lineTo(st.aim.x, st.aim.y + 14);
+        ctx.stroke();
+        ctx.restore();
+      }
+      for (i = 0; i < st.missiles.length; i++) {
+        m = st.missiles[i];
+        drawMissile(ctx, m, NUKES[m.nukeIndex]);
+      }
+      for (i = 0; i < st.explosions.length; i++) drawExplosion(ctx, st.explosions[i]);
+      if (st.cracks.length) drawGodCracks(ctx, st.cracks);
+      for (i = 0; i < st.bolts.length; i++) {
+        bt = st.bolts[i];
+        ctx.strokeStyle = "rgba(200,230,255," + (0.85 * (1 - bt.t / bt.life)) + ")";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(bt.x1, bt.y1);
+        ctx.lineTo((bt.x1 + bt.x2) / 2 + 18, (bt.y1 + bt.y2) / 2 - 12);
+        ctx.lineTo(bt.x2, bt.y2);
+        ctx.stroke();
+      }
+      for (i = 0; i < st.particles.length; i++) {
+        p = st.particles[i];
+        ctx.save();
+        ctx.globalAlpha = clamp(1 - p.t / p.life, 0, 1);
+        ctx.fillStyle = p.color;
+        ctx.translate(p.x, p.y);
+        if (p.rot) ctx.rotate(p.rot);
+        if (p.kind === "chunk") ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+        else { ctx.beginPath(); ctx.arc(0, 0, p.size / 2, 0, Math.PI * 2); ctx.fill(); }
+        ctx.restore();
+      }
+      ctx.globalAlpha = 1;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      for (i = 0; i < st.floaters.length; i++) {
+        f = st.floaters[i];
+        ctx.globalAlpha = clamp(1 - f.t / f.life, 0, 1);
+        ctx.fillStyle = f.color;
+        ctx.font = f.big ? "bold 28px sans-serif" : "bold 18px sans-serif";
+        ctx.strokeStyle = "rgba(0,0,0,0.45)";
+        ctx.lineWidth = 4;
+        ctx.strokeText(f.text, f.x, f.y - f.t * 48);
+        ctx.fillText(f.text, f.x, f.y - f.t * 48);
+      }
+      ctx.globalAlpha = 1;
+      if (st.flash > 0) {
+        ctx.fillStyle = "rgba(255,255,230," + (st.flash * 0.55) + ")";
+        ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+      }
+      ctx.fillStyle = "rgba(20,20,20,0.65)";
+      ctx.font = "bold 18px sans-serif";
+      ctx.textAlign = "left";
+      ctx.textBaseline = "alphabetic";
+      ctx.fillStyle = "#fff7d6";
+      ctx.fillText(map.name, 16, GROUND_Y + 42);
+    };
+
+    function frame2(now) {
+      var t = now || Date.now();
+      var dt = (t - last) / 1000;
+      last = t;
+      if (dt > 0.05) dt = 0.05;
+      game.update(dt);
+      game.__draw();
+      syncHud();
+      shopDirty += dt;
+      if (shopDirty > 0.25) { syncShop(); shopDirty = 0; }
+      root.requestAnimationFrame(frame2);
+    }
+
+    refreshAll();
+    root.requestAnimationFrame(frame2);
+    root.NukeSimGame = game;
+  }
+
+  if (typeof document !== "undefined" && !root.NUKE_SIM_NO_BOOT) {
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+    else boot();
+  }
+})(typeof globalThis !== "undefined" ? globalThis : this);
+
+  </script>
+</body>
+</html>
